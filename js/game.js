@@ -341,7 +341,7 @@ function pose(dt) {
   rig.rotation.set(P.air ? clamp(P.vy * .045, -.2, .22) : 0, roadYaw(P.s) - P.vu * .05 + P.spin, -P.vu * .012 + rattle * 1.5);
   P.tilt = lerp(P.tilt, mode === 'ending' || mode === 'over' ? (P.why === 'broken' ? 1 : 0) : 0, 1 - Math.exp(-5 * dt)); gari.root.rotation.z = P.tilt * .24; gari.root.position.y = P.tilt * -.02;
   gari.front.rotation.y = -bank * .42; gari.wheels.forEach(w => { w.rotation.x -= v * dt / .15; });
-  rig.visible = !(P.inv > 0 && P.stop <= 0 && mode === 'play') || calm || Math.sin(P.inv * 26) > -.35;
+  rig.visible = !(P.inv > 0 && P.stop <= 0 && !P.halt && mode === 'play') || calm || Math.sin(P.inv * 26) > -.35;
 
   /* driver: feet forward, hands on the bar, leaning into the turn */
   const b = Math.sin(P.s * 5) * .012 * run; me.hips.position.y = .02 + b;
