@@ -342,9 +342,10 @@ function makeWorld(scene) {
     sun.color.copy(a.sun).lerp(b.sun, f); sun.intensity = lerp(a.k, b.k, f); hemi.intensity = lerp(a.h, b.h, f);
     sky.material.color.copy(a.tint).lerp(b.tint, f); scene.fog.color.copy(horizon).multiply(sky.material.color);
     sky.position.copy(camPos); sky.position.y = camPos.y * .4;
-    sun.target.position.copy(focus); sun.position.copy(focus).add(v0.set(24, 30, -9));
+    const px = 68 / sun.shadow.mapSize.x, py = 72 / sun.shadow.mapSize.y, a1 = focus.dot(sunX), b1 = focus.dot(sunY); // whole shadow pixels only, or every edge crawls
+    sun.target.position.copy(focus).addScaledVector(sunX, Math.round(a1 / px) * px - a1).addScaledVector(sunY, Math.round(b1 / py) * py - b1); sun.position.copy(sun.target.position).add(v0);
   }
-  const v0 = new THREE.Vector3();
+  const v0 = new THREE.Vector3(24, 30, -9), sunX = new THREE.Vector3(0, 1, 0).cross(v0).normalize(), sunY = v0.clone().cross(sunX).normalize();
   function setPlace(key) {
     if (PLACES[key].city) prepare(true); PLACE = PLACES[key]; const c = PLACE.city;
     roadMat.map = c ? tex.asphalt : tex.road; landMat.map = c ? tex.pave : tex.land; sky.material.map = c ? tex.skyline : skyVillage; horizon.copy(C(c ? '#ece6d6' : '#ecefdf'));

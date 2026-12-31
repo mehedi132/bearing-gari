@@ -186,7 +186,7 @@ function hitThing(o, f) {
   else if (d.kind === 'light' || P.inv > 0) slowTo(v0 * (d.keep || .7), 1);
   else if (!nose) { slowTo(v0 * .4, 1.2); P.vu = -dir * 3; }
   else slowTo(0, d.stop || .8);
-  P.jolt = Math.min(1, .25 + (hurt ? rel / 16 : .15)); P.streak = 0; P.spinV = dir * (hurt ? 1.4 + off * 5 : off * 1.2);
+  P.jolt = Math.min(1, .25 + (hurt ? rel / 16 : .15)); P.streak = 0; P.spinV = dir * (hurt ? .8 + off * 2.2 : off * .6);
   if (!hurt) { if (d.kind === 'light' && P.inv <= 0) { P.breath -= d.cost; toast(d.say); } shake = Math.max(shake, .35); return; }
 
   if (nose) P.vu = -dir * off * 1.8;
@@ -300,7 +300,7 @@ function step(dt) {
     if (f < reachF && ds > -o.l - .4 && side < o.w + lerp(.46, .1, clamp(f, 0, 1)) && P.y < o.h * .7) hitThing(o, f);
     else if (!o.done && ds < -o.l - .4) { o.done = true; if (P.inv <= 0 && side < o.w + .82 && P.y < .3) { P.close++; P.breath = Math.min(100, P.breath + 2); Sound.close(); toast('Close shave! +25'); } }
   }
-  Loose.step(dt, cartNow()); if (cart.bump > .3 && P.v > 3 && !P.air) { shake = Math.max(shake, cart.bump * .3); P.v *= 1 - cart.bump * .05; }
+  Loose.step(dt, cartNow()); if (cart.bump > .3 && P.v > 3 && !P.air) { P.v *= 1 - cart.bump * .05; }
   if (!P.air && P.v > .5) SPOTS.forEach(([f, r], i) => { // wet, dusty or faint wheel marks
     const w = P.wet[i], city = place === 'dhaka', x = cart.x + cart.fx * f + cart.rx * r, z = cart.z + cart.fz * f + cart.rz * r; P.wet[i] = w > 0 ? Math.max(0, w - P.v * dt / 11) : Math.min(0, w + P.v * dt / 11);
     tracks.mark(i, x, z, w > 0 ? (city ? '#1f1e1e' : '#4a3520') : w < 0 ? P.grit || '#dcbc80' : '#6b5238', Math.max(Math.abs(w) * .6, city ? 0 : .16));
@@ -336,15 +336,15 @@ function pose(dt) {
   const v = P ? P.v : 0, idle = mode === 'title', run = clamp(v / 5, 0, 1), before = Math.sin(P.run);
   P.run += dt * (2.5 + v * 1.05) * (v > .3 ? 1 : 0); if (before * Math.sin(P.run) < 0 && mode === 'play' && !P.air) Sound.step();
   P.spin += P.spinV * dt; P.spinV *= Math.exp(-3.2 * dt); if (Math.abs(P.spinV) < 2 && mode !== 'ending') P.spin += (Math.round(P.spin / TAU) * TAU - P.spin) * (1 - Math.exp(-6 * dt));
-  const rattle = v > .5 && !P.air ? Math.sin(P.s * 9) * .008 + Math.sin(P.s * 23) * .005 : 0, bank = P.steer;
+  const rattle = v > .5 && !P.air && !eyesBig() ? Math.sin(clock * 62) * .003 * run : 0, bank = P.steer;
   rig.position.set(roadX(P.s) + P.u, roadY(P.s) + P.y + rattle, -P.s);
-  rig.rotation.set(P.air ? clamp(P.vy * .045, -.2, .22) : 0, roadYaw(P.s) - P.vu * .05 + P.spin, -P.vu * .012 + rattle * 1.5);
+  rig.rotation.set(P.air ? clamp(P.vy * .045, -.2, .22) : 0, roadYaw(P.s) - P.vu * .05 + P.spin, -P.vu * .012);
   P.tilt = lerp(P.tilt, mode === 'ending' || mode === 'over' ? (P.why === 'broken' ? 1 : 0) : 0, 1 - Math.exp(-5 * dt)); gari.root.rotation.z = P.tilt * .24; gari.root.position.y = P.tilt * -.02;
   gari.front.rotation.y = -bank * .42; gari.wheels.forEach(w => { w.rotation.x -= v * dt / .15; });
   rig.visible = !(P.inv > 0 && P.stop <= 0 && !P.halt && mode === 'play') || calm || Math.sin(P.inv * 26) > -.35;
 
   /* driver: feet forward, hands on the bar, leaning into the turn */
-  const b = Math.sin(P.s * 5) * .012 * run; me.hips.position.y = .02 + b;
+  const b = Math.sin(clock * 15) * .006 * run; me.hips.position.y = .02 + b;
   me.torso.rotation.set(-.2 + Math.sin(clock * 2) * .012 - P.pushing * .1 - P.jolt * .42, 0, -bank * .17); me.head.rotation.set(.04 + b * 2 - P.jolt * .3, idle ? Math.sin(clock * .7) * .16 : -bank * .3, bank * .09);
 for (const [arm, x] of [[me.armL, -1], [me.armR, 1]]) reach(me, arm, x * .2 * Math.cos(bank * .42) - .3 * bank * .42, .6, -.38 + x * .2 * bank * .42);
   const B = P.braking, sx = .3 + B * .5;
@@ -368,22 +368,23 @@ for (const [arm, x] of [[me.armL, -1], [me.armR, 1]]) reach(me, arm, x * .2 * Ma
 
 /* ---------- camera ---------- */
 const cA = new THREE.Vector3(), cB = new THREE.Vector3(), lA = new THREE.Vector3(), lB = new THREE.Vector3();
-let camU = 0, camY = 0;
+let camU = 0, camY = 0, camV = 0, camL = 0; // eased side, height, speed and run-on
 function view(dt) {
   const asp = eyesBig() ? 1.6 : innerWidth / innerHeight, tall = asp < 1;
   camU = lerp(camU, P.u, 1 - Math.exp(-7 * dt)); camY = lerp(camY, P.y, 1 - Math.exp(-6 * dt));
+  camV = lerp(camV, P.v, 1 - Math.exp(-5 * dt)); camL = clamp((camL + (camV - P.v) * dt) * Math.exp(-4 * dt), -1, 1.3); // when the gari stops dead, the camera glides on a little
   /* title: low, in front of the kids */
   const t = calm ? 0 : Math.sin(clock * .25) * .3;
   if (tall) { const far = clamp(1 / asp, 1, 2.1); cA.set(rig.position.x + 2.5 + t * .5, 1.5, rig.position.z - 2.6 - far * 1.5); lA.set(rig.position.x + .12, .5 - (far - 1) * .56, rig.position.z + .35); }
   else { cA.set(rig.position.x + 2.5 + t, 1.12, rig.position.z - 3.5); lA.set(rig.position.x + clamp(asp - .7, 0, 1.05) * 1.2, .88, rig.position.z + .35 + clamp(asp - .7, 0, 1.05) * .75); }
   /* play: behind and above */
-  const back = tall ? 6.7 : 5.7, sc = P.s - back, k = P.v / 16;
-  cB.set(roadX(sc) + camU * .84 - .75, roadY(P.s) + (tall ? 4.25 : 3.75) + camY * .5, -sc); const sl = P.s + 8.5; lB.set(roadX(sl) + camU * .5, roadY(sl) + (tall ? .1 : .55) + camY * .3, -sl);
+  const back = tall ? 6.7 : 5.7, cs = P.s + camL, sc = cs - back, k = camV / 16;
+  cB.set(roadX(sc) + camU * .84 - .75, roadY(cs) + (tall ? 4.25 : 3.75) + camY * .5, -sc); const sl = cs + 8.5; lB.set(roadX(sl) + camU * .5, roadY(sl) + (tall ? .1 : .55) + camY * .3, -sl);
   camMix = clamp(camMix + dt / 1.5 * (mode === 'title' ? -1 : 1), 0, 1); const m = smooth(0, 1, camMix);
   camera.position.lerpVectors(cA, cB, m); if (m > 0 && m < 1) { const a = Math.sin(m * Math.PI); camera.position.x += a * (place === 'dhaka' ? 2.6 : 4.6); camera.position.y += a * 1.2; } // swing round the side
   lA.lerp(lB, m); camera.up.set(0, 1, 0);
   shake = Math.max(0, shake - dt * 2.2);
-  if (!calm) { const j = shake * shake * .28 + (mode === 'play' && !P.air ? k * .006 : 0); camera.position.x += (Math.random() - .5) * j; camera.position.y += (Math.random() - .5) * j; }
+  if (!calm) { const j = shake * shake * .05; camera.position.x += Math.sin(clock * 31) * j; camera.position.y += Math.sin(clock * 39 + 1) * j; }
   camera.lookAt(lA);
   const wide = 2 * Math.atan(Math.tan(rad(25)) / asp) * 180 / Math.PI, play = clamp(Math.max(56, wide), 50, 78) + (calm ? 0 : k * 5 + P.pushing * 4), f = lerp(tall ? 46 : 42, play, m);
   camera.fov = f; lookOut();
@@ -391,20 +392,20 @@ function view(dt) {
 /* ---------- the driver's eyes ---------- */
 // Two live pictures: a big one and a small window. `eyesMain` says which camera gets the big one.
 const eyes = new THREE.PerspectiveCamera(70, 1.6, .04, 900), eyeTo = new THREE.Vector3();
-const headMesh = me.head.children[0], GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const headMesh = me.head.children[0], chestMesh = me.torso.children.find(c => c.isMesh), GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 let eyesMain = false, peek = null;
 try { eyesMain = localStorage.getItem('gari-view') === 'driver'; } catch (e) { /* storage may be blocked */ }
 const eyesBig = () => eyesMain && mode !== 'title' && camMix >= 1;
 function lookOut() {
-  rig.updateMatrixWorld(true); eyes.position.set(0, .9 + me.hips.position.y, .04).applyMatrix4(rig.matrixWorld);
+  eyes.position.set(0, 1.18, .05).applyEuler(rig.rotation); eyes.position.x += roadX(P.s) + P.u; eyes.position.y += roadY(P.s) + P.y; eyes.position.z -= P.s; // level, whatever the wheels do
   const s = P.s + 9; eyeTo.set(roadX(s) + P.u * .8 + P.steer * .7, roadY(s) + P.y * .6 - 1.05, -s);
-  eyes.lookAt(eyeTo); eyes.rotateY(P.spin * (calm ? 0 : eyesBig() ? .4 : .8)); eyes.rotateZ(-P.steer * .045 + P.tilt * .16);
-  if (!calm) eyes.position.y += (Math.random() - .5) * shake * shake * .12;
+  eyes.lookAt(eyeTo); eyes.rotateY(calm ? 0 : clamp(P.spin * .5, -.3, .3)); eyes.rotateZ(-P.steer * .045 + P.tilt * .16);
+  if (!calm) eyes.position.y += Math.sin(clock * 39) * shake * shake * .02;
 }
 function pass(cam, x, y, w, h) {
   const mine = cam === eyes; cam.aspect = w / h;
-  if (mine) cam.fov = clamp(2 * Math.atan(Math.tan(rad(33)) / cam.aspect) * 180 / Math.PI, 66, 84) + (calm ? 0 : P.v * .3 + P.pushing * 3);
-  cam.updateProjectionMatrix(); headMesh.material = mine ? GHOST : MAT.solid; // never look at the inside of your own head
+  if (mine) cam.fov = clamp(2 * Math.atan(Math.tan(rad(33)) / cam.aspect) * 180 / Math.PI, 66, 84) + (calm ? 0 : camV * .3 + P.pushing * 3);
+  cam.updateProjectionMatrix(); headMesh.material = chestMesh.material = mine ? GHOST : MAT.solid; // never look at the inside of your own head, or down your own collar
   dust.mat.uniforms.h.value = h * ratio * .9; renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(scene, cam);
 }
 function draw() {
