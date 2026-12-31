@@ -5,9 +5,15 @@
 <title>Bearing Gari</title>
 <meta name="claude:search" content="A 3D endless-runner game about a bearing gari, the home-made wooden cart with three steel bearing wheels that children ride in Bangladesh. Choose a village dirt road or the streets of Dhaka city, then steer while a friend pushes. Dodge cows, bricks, clay pots, rickshaws, CNGs and buses, and pick up mangoes for energy. Bricks scatter when hit and water parts around the wheels. A live window shows the driver's own view. Similar to Subway Surfers or Temple Run.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Galada&display=swap">
+<meta name="theme-color" content="#c8104e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
+@font-face{font-family:"Baloo Da 2";font-weight:500 800;font-display:swap;src:url(fonts/baloo-da-2-bengali.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1,U+11DF0-11DF1}
+@font-face{font-family:"Baloo Da 2";font-weight:500 800;font-display:swap;src:url(fonts/baloo-da-2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Galada";font-weight:400;font-display:swap;src:url(fonts/galada-bengali.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1,U+11DF0-11DF1}
+@font-face{font-family:"Galada";font-weight:400;font-display:swap;src:url(fonts/galada-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--red:#c8104e;--deep:#7c0a33;--yellow:#ffd21f;--amber:#e39a00;--ink:#2a1410;--cream:#fff8e6;--teal:#0b7468;
   --t:max(12px,env(safe-area-inset-top,0px));--b:max(16px,env(safe-area-inset-bottom,0px));--l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;min-width:0}
@@ -44,6 +50,12 @@ svg{display:block}
 .keys li{display:flex;align-items:center;gap:7px}
 kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--ink);border-radius:7px;padding:9px 10px 6px;min-width:32px;text-align:center;box-shadow:0 3px 0 #cdb98c;text-shadow:none}
 .touch{display:none}
+/* saved on this device, and installing it */
+#saved{position:absolute;top:var(--t);right:var(--r);display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(42,20,16,.95),0 0 12px rgba(42,20,16,.75)}
+#saved svg{width:18px;height:18px;margin-top:-4px;filter:drop-shadow(0 1px 1px rgba(42,20,16,.8))}
+.add{min-height:46px;padding:5px 18px 0;border-radius:13px;background:var(--red);color:#fff;font-size:18px;font-weight:700;line-height:1;box-shadow:0 4px 0 var(--deep)}
+.add:hover{background:#d3165a}.add:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+#how ol{margin:14px 0 24px;padding-left:1.4em;text-align:start;font-size:19px;line-height:1.45}
 @media(pointer:coarse){.touch{display:flex}.mouse{display:none}}
 
 #hud{position:fixed;inset:0;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l);display:grid;grid-template-columns:1fr minmax(0,330px) 1fr;align-items:start;gap:8px 18px;grid-auto-rows:min-content}
@@ -99,8 +111,8 @@ kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--
   #toast{top:max(31%,276px)}
 }
 @media(max-aspect-ratio:1/1){
-  #title{justify-content:space-between;padding-top:calc(var(--t) + 30px);padding-inline:var(--l) var(--r);text-align:center;align-items:center}
-  #title .foot{justify-items:center;gap:14px!important}
+  #title{justify-content:space-between;padding-top:calc(var(--t) + 36px);padding-inline:var(--l) var(--r);text-align:center;align-items:center}
+  #title .foot{justify-items:center;gap:14px!important}#saved{right:50%;translate:50% 0}
   #title .row,.keys,.places{justify-content:center}.places{width:100%}
   .places button{flex:1 1 0;grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 8px 7px;row-gap:1px}.places svg{grid-row:auto;width:58px;height:58px;margin-bottom:5px}
   #title h1{font-size:clamp(58px,16.5vw,128px)}#title p{font-size:clamp(16px,4.4vw,19px)}#title p span{display:none}
@@ -122,6 +134,7 @@ kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--
 <canvas id="view" tabindex="-1" aria-label="Bearing gari rolling down a village road"></canvas>
 
 <section id="title" hidden>
+  <span id="saved" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Plays offline</span>
   <h1 lang="bn"><span>বিয়ারিং গাড়ি</span><small lang="en">Bearing Gari</small></h1>
   <div class="foot" style="display:grid;gap:18px">
     <p><span>Three steel bearings, a few planks and a friend who pushes. </span>Pick your road, dodge what's on it, and grab mangoes so your friend can keep running.</p>
@@ -129,7 +142,7 @@ kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--
       <button id="go-village" aria-pressed="true"><svg viewBox="0 0 66 66" aria-hidden="true"><path fill="#9fd4ea" d="M0 0h66v66H0z"/><circle cx="51" cy="14" r="7" fill="#ffd21f"/><path fill="#7fae38" d="M0 38h66v28H0z"/><path fill="#c79a62" d="M28 38h9l17 28H13z"/><path fill="#b98a55" d="M38 27h20v15H38z"/><path fill="#8d9aa0" d="M34 29l5-10h18l5 10z"/><path fill="#5a3a22" d="M46 32h6v10h-6z"/><path d="M14 45c1-10 0-16-1-24" stroke="#7a5a3a" stroke-width="3" fill="none"/><path d="M13 21C8 16 3 18 1 23M13 21c-1-7-7-9-12-7M13 21c2-7 8-9 13-6M13 21c5-4 10-2 12 3M13 21c0-6 2-10 6-12" stroke="#2f7d32" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b lang="bn">গ্রাম</b><span>Village road</span><small id="best-village"></small></button>
       <button id="go-dhaka" aria-pressed="false"><svg viewBox="0 0 66 66" aria-hidden="true"><path fill="#b9d3dc" d="M0 0h66v66H0z"/><path fill="#8fa9b3" d="M36 5h15v45H36z"/><path stroke="#dcecf0" stroke-width="2" d="M38 11h11M38 17h11M38 23h11M38 29h11"/><path fill="#e6c79c" d="M3 17h19v33H3z"/><path fill="#2f6f5a" d="M6 22h5v7H6zm8 0h5v7h-5zM6 34h5v7H6zm8 0h5v7h-5z"/><path fill="#5f5c58" d="M0 48h66v18H0z"/><path stroke="#f3f0e6" stroke-width="2" stroke-dasharray="7 5" d="M0 62h66"/><path fill="#c8104e" d="M31 47V36c0-8 14-9 17-2l-5 3v10z"/><path fill="#ffd21f" d="M28 45h19v5H28z"/><path d="M28 47l-9-3-2-6" stroke="#1c7a6e" stroke-width="2.6" fill="none"/><g fill="none" stroke="#1d1c1c" stroke-width="2.4"><circle cx="39" cy="53" r="6"/><circle cx="17" cy="53" r="6"/></g></svg><b lang="bn">ঢাকা</b><span>Dhaka city</span><small id="best-dhaka"></small></button>
     </div>
-    <div class="row"><button class="go" id="play">Start rolling</button></div>
+    <div class="row"><button class="go" id="play">Start rolling</button><button class="add" id="newer" hidden>Update</button><button class="add" id="install" hidden>Install</button></div>
     <ul class="keys mouse"><li><kbd>&larr;</kbd><kbd>&rarr;</kbd> Steer</li><li><kbd>Space</kbd> Push harder</li><li><kbd>&darr;</kbd> Drag your feet</li><li><kbd>V</kbd> Swap views</li></ul>
     <ul class="keys touch"><li>Slide a finger to steer. Hold Push to go faster, Brake to slow down. Tap the small picture to see through the driver's eyes.</li></ul>
   </div>
@@ -153,10 +166,11 @@ kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--
   <div class="big"><span id="oD">0</span><small>m</small></div><span class="new" id="oN" hidden>New best</span>
   <dl><dt>Mangoes, 5 points each</dt><dd id="oF"></dd><dt>Close shaves, 25 points each</dt><dd id="oC"></dd><dt class="sum">Score</dt><dd class="sum" id="oS"></dd><dt id="oBn">Best score</dt><dd id="oB"></dd></dl>
   <button class="go" id="again">Roll again</button><button class="plain" id="elsewhere">Change place</button></div></section>
+<section class="sheet" id="how" role="dialog" aria-modal="true" aria-labelledby="howto" hidden><div class="card"><h2 id="howto">Put it on your home screen</h2><ol><li>Tap the browser's Share button.</li><li>Choose “Add to Home Screen”.</li><li>Tap Add.</li></ol><button class="go" id="howok">Got it</button></div></section>
 <div id="wait">Fitting the bearings…</div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script>if(!window.THREE)document.getElementById('wait').textContent='The 3D library could not load. Check your internet connection, then reload this page.'</script>
+<script src="lib/three.min.js"></script>
+<script>if(!window.THREE)document.getElementById('wait').textContent='The game did not load completely. Check your internet connection, then reload this page.'</script>
 <script src="js/models.js"></script>
 <script src="js/city.js"></script>
 <script src="js/world.js"></script>
@@ -164,5 +178,6 @@ kbd{font:700 15px/1 "Baloo Da 2",sans-serif;background:var(--cream);color:var(--
 <script src="js/obstacles.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/game.js"></script>
+<script src="js/offline.js"></script>
 </body>
 </html>
